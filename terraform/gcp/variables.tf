@@ -46,11 +46,6 @@ variable "gcp_disk_type" {
   default = "pd-balanced"
 }
 
-variable "my_ip_address" {
-  type = string
-  description = "Personal IP address untuk VM yang saya restrict aksesnya"
-}
-
 variable "ssh_user" {
   type = string
   description = "Nama user yang akan dibuat di VM untuk Final Project"
