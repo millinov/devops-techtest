@@ -1,0 +1,27 @@
+[web_server]
+34.101.118.230
+
+[db_server]
+10.184.0.6
+
+[monitor_server]
+10.184.0.2
+
+[jenkins]
+10.184.0.9
+
+[appserver]
+10.184.0.5
+10.184.0.3
+
+# Parents layer
+# ===============
+
+[public_nodes:children]
+web_server
+
+[private_nodes:children]
+db_server
+monitor_server
+jenkins
+appserver
