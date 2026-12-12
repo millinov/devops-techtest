@@ -22,7 +22,7 @@ resource "google_compute_instance" "monitor_devops" {
 }
 
 resource "google_compute_instance" "cicd_devops" {
-    count        = 1
+    name         = "cicd-devops"
     machine_type = var.gcp_machine_medium
 
     boot_disk {
