@@ -10,7 +10,7 @@ resource "google_compute_firewall" "network_rules" {
         ports = local.ports
     }
 
-    source_ranges = ["gateway"]
+    source_tags = ["gateway"]
     target_tags = ["allow-internal"]
 }
 
