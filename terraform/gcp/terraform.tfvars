@@ -1,0 +1,11 @@
+gcp_project_name = "project-dbbc895c-751b-4d44-899"
+gcp_region = "asia-southeast2"
+gcp_zone = "asia-southeast2-b"
+gcp_machine_micro = "e2-micro"
+gcp_machine_small = "e2-small"
+gcp_machine_medium = "e2-medium"
+gcp_disk_image = "ubuntu-os-cloud/ubuntu-minimal-2404-lts-amd64"
+gcp_disk_size = 20
+gcp_disk_type = "pd-balanced"
+ssh_user = "miral"
+ssh_pub_key = "~/.ssh/id_ed25519.pub"
