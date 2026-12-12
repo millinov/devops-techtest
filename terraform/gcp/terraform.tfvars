@@ -1,4 +1,4 @@
-gcp_project_name = "project-dbbc895c-751b-4d44-899"
+gcp_project_name = "project-2149b539-7f22-46d0-b80"
 gcp_region = "asia-southeast2"
 gcp_zone = "asia-southeast2-b"
 gcp_machine_micro = "e2-micro"
