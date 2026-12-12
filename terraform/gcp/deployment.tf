@@ -39,9 +39,9 @@ resource "google_compute_instance" "db_devops" {
     
     allow_stopping_for_update = true 
     tags = [
-        "lb-health-check", # Load balance health check dari GCP
-        "allow-internal"
-    ]
+            "lb-health-check", # Load balance health check dari GCP
+            "allow-internal"
+        ]
 
     network_interface {
         network = local.network
@@ -63,9 +63,9 @@ resource "google_compute_instance" "appserver_devops" {
     
     allow_stopping_for_update = true 
     tags = [
-        "lb-health-check", # Load balance health check dari GCP
-        "allow-internal"
-    ]
+            "lb-health-check", # Load balance health check dari GCP
+            "allow-internal"
+        ]
 
     network_interface {
         network = local.network

@@ -12,7 +12,8 @@ resource "google_compute_instance" "monitor_devops" {
     
     allow_stopping_for_update = true 
     tags = [
-            "lb-health-check" # Load balance health check dari GCP
+            "lb-health-check", # Load balance health check dari GCP
+            "allow-internal"
         ]
 
     network_interface {
@@ -21,8 +22,7 @@ resource "google_compute_instance" "monitor_devops" {
 }
 
 resource "google_compute_instance" "cicd_devops" {
-    count        = 2
-    name         = "cicd-devops-${count.index + 1}"
+    count        = 1
     machine_type = var.gcp_machine_medium
 
     boot_disk {
@@ -35,7 +35,8 @@ resource "google_compute_instance" "cicd_devops" {
     
     allow_stopping_for_update = true 
     tags = [
-            "lb-health-check" # Load balance health check dari GCP
+            "lb-health-check", # Load balance health check dari GCP
+            "allow-internal"
         ]
 
     network_interface {
