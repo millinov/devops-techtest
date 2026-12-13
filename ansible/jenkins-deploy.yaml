@@ -58,8 +58,8 @@
         - name: Set htpasswd permissions
           ansible.builtin.file:
             path: "{{ ansible_user_dir }}/docker/auth/htpasswd"
-            owner: root
-            group: root
+            owner: "{{ ansible_user }}"
+            group: "{{ ansible_user }}"
             mode: '0640'
 
         - name: Copying docker-compose
