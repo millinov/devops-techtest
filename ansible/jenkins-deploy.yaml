@@ -34,6 +34,34 @@
             group: "{{ ansible_user }}"
             mode: '0755'
 
+        - name: Ensure auth directory exist
+          file:
+            path: "{{ ansible_user_dir }}/docker/auth"
+            state: directory
+            owner: "{{ ansible_user }}"
+            group: "{{ ansible_user }}"
+            mode: '0755'
+            
+        - name: Generate registry htpasswd credentials
+          ansible.builtin.shell:
+            cmd: >
+              docker run --rm
+              --entrypoint htpasswd
+              httpd:2
+              -Bbn
+              miral
+              12345
+              > {{ (ansible_user_dir + '/docker/auth/htpasswd') | quote }}
+            creates: "{{ ansible_user_dir }}/docker/auth/htpasswd"
+          no_log: true
+
+        - name: Set htpasswd permissions
+          ansible.builtin.file:
+            path: "{{ ansible_user_dir }}/docker/auth/htpasswd"
+            owner: root
+            group: root
+            mode: '0640'
+
         - name: Copying docker-compose
           copy:
             src: jenkins-compose.yaml
