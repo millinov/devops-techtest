@@ -38,13 +38,7 @@
         group: root
         mode: '0600'
 
-    # - name: Check if SSL certificate already exists for this domain
-    #   stat:
-    #     path: "/etc/letsencrypt/live/staging.millinov.studentdumbways.my.id/fullchain.pem"
-    #   register: cert_check
-
     - name: Run certbot
-      # when: cert_check.stat is defined and cert_check.stat.exists == false
       command: >
         certbot certonly
         --dns-cloudflare
