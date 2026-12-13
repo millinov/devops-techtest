@@ -1,1 +1,1 @@
-ansible_ssh_common_args: '-o PreferredAuthentications=password'
+# ansible_ssh_common_args: '-o PreferredAuthentications=password'
