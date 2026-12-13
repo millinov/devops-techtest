@@ -54,14 +54,8 @@
         --expand
         --dns-cloudflare-propagation-seconds 60
         -m {{ user_email }}
-        -d staging.millinov.studentdumbways.my.id
-        -d "*.staging.millinov.studentdumbways.my.id"
-        -d monitoring.millinov.studentdumbways.my.id
-        -d registry.millinov.studentdumbways.my.id
-        -d "*.exporter.millinov.studentdumbways.my.id"
-        -d prom.millinov.studentdumbways.my.id
-        -d jenkins.millinov.studentdumbways.my.id
-        -d sonarqube.millinov.studentdumbways.my.id
+        -d millinov.studentdumbways.my.id
+        -d "*.millinov.studentdumbways.my.id"
 
     - name: Check existing Certbot certificates
       command: certbot certificates
