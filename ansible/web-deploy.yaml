@@ -3,7 +3,7 @@
   become: true
 
   vars:
-  reverse_proxy_files: "{{ query('fileglob', ansible_directory + '/rev-proxy/*') }}"
+    reverse_proxy_files: "{{ query('fileglob', ansible_directory + '/rev-proxy/*') }}"
 
   tasks:
 
