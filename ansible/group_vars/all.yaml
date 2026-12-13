@@ -1,6 +1,7 @@
 ansible_user: miral
 ansible_port: 22
 ansible_config: ansible.cfg
+ansible_python_interpreter: /usr/bin/python3
 ansible_directory: /home/miral/automation-devops/ansible
 user_email: milinovadmiral@gmail.com
 git_username: millinov
