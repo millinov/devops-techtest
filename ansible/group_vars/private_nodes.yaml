@@ -1,2 +1,2 @@
 # Untuk akses VM tanpa public IP
-ansible_ssh_common_args: '-o UserKnownHostsFile=/dev/null -o ProxyJump=miral@34.101.118.230'
+ansible_ssh_common_args: '-o ProxyJump=miral@34.101.118.230'
