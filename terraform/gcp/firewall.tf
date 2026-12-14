@@ -14,6 +14,22 @@ resource "google_compute_firewall" "network_rules" {
     target_tags = ["allow-internal"]
 }
 
+resource "google_compute_firewall" "db_rules" {
+    name        = "allow-to-db"
+    network     = local.network
+    priority = 2000
+
+    direction = "INGRESS"
+
+    allow {
+        protocol = "tcp"
+        ports = local.ports
+    }
+
+    source_tags = ["app-server"]
+    target_tags = ["db-server"]
+}
+
 resource "google_compute_firewall" "app_rules" {
     name        = "allow-all-range"
     network     = local.network
