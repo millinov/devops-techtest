@@ -40,7 +40,7 @@ resource "google_compute_project_metadata" "metadata_devops" {
 }
 
 resource "google_project_service" "storage_api" {
-    project = var.project_id
+    project = var.gcp_project_name
     service = "storage.googleapis.com"
 
     disable_on_destroy = false
