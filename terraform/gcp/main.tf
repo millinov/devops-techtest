@@ -18,23 +18,64 @@ resource "google_compute_address" "gateway_static_ip" {
 }
 
 resource "google_compute_router" "router_devops" {
-  name    = "devops-techtest-router"
-  region  = var.gcp_region
-  network = local.network
+    name    = "devops-techtest-router"
+    region  = var.gcp_region
+    network = local.network
 }
 
 resource "google_compute_router_nat" "devops_nat" {
-  name   = "devops-techtest-nat"
-  router = google_compute_router.router_devops.name
-  region = var.gcp_region
+    name   = "devops-techtest-nat"
+    router = google_compute_router.router_devops.name
+    region = var.gcp_region
 
-  nat_ip_allocate_option = "AUTO_ONLY"
+    nat_ip_allocate_option = "AUTO_ONLY"
 
-  source_subnetwork_ip_ranges_to_nat = "ALL_SUBNETWORKS_ALL_IP_RANGES"
+    source_subnetwork_ip_ranges_to_nat = "ALL_SUBNETWORKS_ALL_IP_RANGES"
 }
 
 resource "google_compute_project_metadata" "metadata_devops" {
-  metadata = {
-        ssh-keys = "${var.ssh_user}:${file(var.ssh_pub_key)}"
+    metadata = {
+          ssh-keys = "${var.ssh_user}:${file(var.ssh_pub_key)}"
+    }
+}
+
+resource "google_project_service" "storage_api" {
+    project = var.project_id
+    service = "storage.googleapis.com"
+
+    disable_on_destroy = false
+}
+
+resource "google_storage_bucket" "backup_bucket" {
+  name          = "wayshub-backups"
+  location      = "ASIA-SOUTHEAST2"
+  storage_class = "STANDARD"
+
+  uniform_bucket_level_access = true
+
+  lifecycle_rule {
+    action {
+      type = "Delete"
+    }
+
+    condition {
+      age = 7
+    }
   }
+
+  depends_on = [
+    google_project_service.storage_api
+  ]
+}
+
+resource "google_service_account" "backup_service" {
+  account_id   = "wayshub-backup"
+  display_name = "Wayshub Backup Service Account"
+}
+
+resource "google_storage_bucket_iam_member" "backup_access" {
+  bucket = google_storage_bucket.backup_bucket.name
+
+  role   = "roles/storage.objectUser"
+  member = "serviceAccount:${google_service_account.backup_service.email}"
 }

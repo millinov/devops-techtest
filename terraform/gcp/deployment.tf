@@ -46,6 +46,14 @@ resource "google_compute_instance" "db_devops" {
     network_interface {
         network = local.network
     }
+
+    service_account {
+        email = google_service_account.backup_service.email
+
+        scopes = [
+            "https://www.googleapis.com/auth/cloud-platform"
+            ]
+    }
 }
 
 resource "google_compute_instance" "appserver_devops" {
@@ -69,5 +77,13 @@ resource "google_compute_instance" "appserver_devops" {
 
     network_interface {
         network = local.network
+    }
+
+    service_account {
+        email = google_service_account.backup_service.email
+
+        scopes = [
+            "https://www.googleapis.com/auth/cloud-platform"
+            ]
     }
 }

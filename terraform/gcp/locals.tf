@@ -6,8 +6,10 @@ locals {
         "80",        # Buat HTTP
         "443",       # Buat https
         "3000",      # Buat aplikasi dan grafana
+        "3306",      # Buat MySQL
         "5000",      # Buat backend aplikasi
         "9090",      # Buat Prometheus
         "9100",      # Buat Node Exporter
+        "50000"      # Buat Jenkins
     ]
 }
