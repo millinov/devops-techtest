@@ -8,6 +8,7 @@ services:
     environment:
       MYSQL_USER: miral
       MYSQL_PASSWORD: "lolrandom"
+      MYSQL_ROOT_PASSWORD: "1906"
       MYSQL_DATABASE: wayshub
 
     ports:
