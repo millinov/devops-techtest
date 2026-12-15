@@ -41,7 +41,7 @@
 
         - name: Copying Grafana Alloy Config
           copy:
-            src: nginx-config.alloy
+            src: alloy/nginx-config.alloy
             dest: "{{ ansible_user_dir }}/docker/config.alloy"
             owner: "{{ ansible_user }}"
             group: "{{ ansible_user }}"

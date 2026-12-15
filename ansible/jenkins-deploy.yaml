@@ -72,7 +72,7 @@
 
         - name: Copying Jenkins Dockerfile
           copy:
-            src: Dockerfile.jenkins
+            src: docker/Dockerfile.jenkins
             dest: "{{ ansible_user_dir }}/docker/Dockerfile"
             owner: "{{ ansible_user }}"
             group: "{{ ansible_user }}"
