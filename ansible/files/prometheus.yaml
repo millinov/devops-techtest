@@ -9,61 +9,61 @@ scrape_configs:
       - targets:
           - '10.184.0.5:9100'
         labels:
-          instance: 'app-server-1'
+          nodename: 'app-server-1'
           
       - targets:
           - '10.184.0.3:9100'
         labels:
-          instance: 'app-server-2'
+          nodename: 'app-server-2'
           
       - targets:
           - '10.184.0.9:9100'
         labels:
-          instance: 'jenkins-server'
+          nodename: 'jenkins-server'
           
       - targets:
           - '10.184.0.6:9100'
         labels:
-          instance: 'mysql-server'
+          nodename: 'mysql-server'
           
       - targets:
           - '10.184.0.2:9100'
         labels:
-          instance: 'monitor-server'
+          nodename: 'monitor-server'
           
       - targets:
           - '10.184.0.3:9100'
         labels:
-          instance: 'gateway-server'
+          nodename: 'gateway-server'
 
   - job_name: 'cadvisor'
     static_configs:
       - targets:
           - '10.184.0.5:8080'
         labels:
-          instance: 'app-server-1'
+          nodename: 'app-server-1'
           
       - targets:
           - '10.184.0.3:8080'
         labels:
-          instance: 'app-server-2'
+          nodename: 'app-server-2'
           
       - targets:
           - '10.184.0.9:8080'
         labels:
-          instance: 'jenkins-server'
+          nodename: 'jenkins-server'
           
       - targets:
           - '10.184.0.6:8080'
         labels:
-          instance: 'mysql-server'
+          nodename: 'mysql-server'
           
       - targets:
           - '10.184.0.2:8080'
         labels:
-          instance: 'monitor-server'
+          nodename: 'monitor-server'
           
       - targets:
           - '10.184.0.3:8080'
         labels:
-          instance: 'gateway-server'    
+          nodename: 'gateway-server'    
