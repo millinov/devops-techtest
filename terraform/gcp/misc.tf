@@ -14,7 +14,8 @@ resource "google_compute_instance" "monitor_devops" {
     tags = [
             "lb-health-check", # Load balance health check dari GCP
             "allow-internal",
-            "gateway"
+            "gateway",
+            "monitor-server"
         ]
 
     network_interface {
