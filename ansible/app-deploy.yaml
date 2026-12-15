@@ -82,3 +82,8 @@
           command: 
             cmd: docker compose up -d --pull always cadvisor
             chdir: "{{ ansible_user_dir }}/docker"
+        
+        - name: Deploy Grafana Alloy
+          command: 
+            cmd: docker compose up -d --pull always alloy
+            chdir: "{{ ansible_user_dir }}/docker"
