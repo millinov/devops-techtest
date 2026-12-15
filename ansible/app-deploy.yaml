@@ -46,6 +46,14 @@
           register: compose_check
           changed_when: false
           failed_when: false
+        
+        - name: Copying Grafana Alloy Config
+          copy:
+            src: backend-config.alloy
+            dest: "{{ ansible_user_dir }}/docker/config.alloy"
+            owner: "{{ ansible_user }}"
+            group: "{{ ansible_user }}"
+            mode: '0644'
 
         - name: Debug compose_check Output
           debug:
