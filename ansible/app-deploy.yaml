@@ -58,12 +58,6 @@
         - name: Debug compose_check Output
           debug:
             var: compose_check 
-
-        - name: Turn off docker compose first
-          when: compose_check.stdout != ""
-          command: 
-            cmd: docker compose down
-            chdir: "{{ ansible_user_dir }}/docker"
         
         - name: Create empty env file
           file:
@@ -87,3 +81,4 @@
           command: 
             cmd: docker compose up -d --pull always alloy
             chdir: "{{ ansible_user_dir }}/docker"
+            
