@@ -1,0 +1,31 @@
+---
+- name: Configure MySQL Backup
+  hosts: db_server
+  become: true
+
+  vars:
+    backup_directory: /opt/backup
+
+  tasks:
+    - name: Create backup directory
+      file:
+        path: "{{ backup_directory }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0750'
+
+    - name: Copy database backup script
+      copy:
+        src: scripts/backup-database.sh
+        dest: "{{ backup_directory }}/backup-database.sh"
+        owner: root
+        group: root
+        mode: '0750'
+
+    - name: Schedule daily database backup
+      cron:
+        name: "Daily MySQL backup"
+        minute: "0"
+        hour: "23"
+        job: "{{ backup_directory }}/backup-database.sh >> /var/log/database-backup.log 2>&1"
