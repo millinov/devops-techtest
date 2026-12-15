@@ -13,7 +13,8 @@ resource "google_compute_instance" "monitor_devops" {
     allow_stopping_for_update = true 
     tags = [
             "lb-health-check", # Load balance health check dari GCP
-            "allow-internal"
+            "allow-internal",
+            "gateway"
         ]
 
     network_interface {
