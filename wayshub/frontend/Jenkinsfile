@@ -1,0 +1,152 @@
+def key = 'personal-key'
+
+pipeline{
+    agent any
+    
+    environment {
+        DISCORD_URL = credentials('discord_webhook')
+        APP_SERVER_1 = credentials('app_server1')
+        APP_SERVER_2 = credentials('app_server2')
+        GATEWAY_SERVER = credentials('gateway_server')
+        REGISTRY = 'registry.millinov.studentdumbways.my.id'
+        IMAGE_NAME = 'frontend-wayshub'
+        SSH_PASS = credentials('ssh_pass')
+    }
+
+    stages{
+        
+        stage ('Checkout SCM'){
+         steps{
+                checkout scm
+            }
+        }
+
+        stage ('Build frontend image'){
+            steps{
+                sh '''
+                    docker build \
+                        -t $REGISTRY/$IMAGE_NAME:$BUILD_NUMBER \
+                        -t $REGISTRY/$IMAGE_NAME:latest \
+                        .
+                '''
+            }
+        }
+        
+        stage ('Test Frontend Image') {
+            steps {
+                sh '''
+                    set -e
+
+                    docker run --rm \
+                        -v /var/run/docker.sock:/var/run/docker.sock \
+                        aquasec/trivy:latest \
+                        image \
+                        --severity HIGH,CRITICAL \
+                        --exit-code 1 \
+                        $REGISTRY/$IMAGE_NAME:latest 
+                '''
+            }
+        }
+
+        stage('Push Docker Image') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'registry-auth',
+                        usernameVariable: 'REGISTRY_USER',
+                        passwordVariable: 'REGISTRY_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+
+                        echo "$REGISTRY_PASSWORD" | docker login $REGISTRY \
+                            -u "$REGISTRY_USER" \
+                            --password-stdin
+
+                        docker push $REGISTRY/$IMAGE_NAME:$BUILD_NUMBER
+
+                        docker push $REGISTRY/$IMAGE_NAME:latest
+
+                        docker logout $REGISTRY
+                    '''
+                }
+            }
+        }
+
+        stage ('Deploy frontend on app server 1'){
+            steps{
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'registry-auth',
+                        usernameVariable: 'REGISTRY_USER',
+                        passwordVariable: 'REGISTRY_PASSWORD'
+                    )
+                ]) {
+                    sshagent(credentials: [key]) {
+                        sh '''sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no -o ProxyJump=$GATEWAY_SERVER  $APP_SERVER_1 << EOF
+
+                        echo "$REGISTRY_PASSWORD" | docker login $REGISTRY \
+                            -u "$REGISTRY_USER" \
+                            --password-stdin
+
+                        cd ~/docker
+                        docker compose pull frontend
+                        docker compose up -d frontend
+                        exit
+                        EOF'''
+                    }
+                }
+            }
+        }
+
+        stage ('Deploy frontend on app server 2'){
+            steps{
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'registry-auth',
+                        usernameVariable: 'REGISTRY_USER',
+                        passwordVariable: 'REGISTRY_PASSWORD'
+                    )
+                ]) {
+                    sshagent(credentials: [key]) {
+                        sh '''sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no -o ProxyJump=$GATEWAY_SERVER  $APP_SERVER_2 << EOF
+
+                        echo "$REGISTRY_PASSWORD" | docker login $REGISTRY \
+                            -u "$REGISTRY_USER" \
+                            --password-stdin
+
+                        cd ~/docker
+                        docker compose pull frontend
+                        docker compose up -d frontend
+                        exit
+                        EOF'''
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            discordSend(
+                webhookURL: "${env.DISCORD_URL}",
+                description: "Click the link to check the jenkins build 1",
+                footer: "Jika anda menerima pesan ini berarti build jenkins tidak ada error",
+                link: "https://jenkins.millinov.studentdumbways.my.id/job/Frontend%20App/",
+                result: currentBuild.currentResult,
+                title: "Jenkins build for frontend-wayshub has run successfully!"
+            )
+        }
+        failure {
+            discordSend(
+                webhookURL: "${env.DISCORD_URL}",
+                description: "Jenkins build terjadi kegagalan, check build di halaman jenkins",
+                footer: "Click the link to check the jenkins build",
+                link: "https://jenkins.millinov.studentdumbways.my.id/job/Frontend%20App/",
+                result: currentBuild.currentResult,
+                title: "Jenkins build for frontend-wayshub has failed :("
+            )
+        }
+    }
+}

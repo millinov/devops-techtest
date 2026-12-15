@@ -1,0 +1,158 @@
+def key = 'personal-key'
+def testLink = 'http://localhost:5000'
+
+pipeline{
+    agent any
+    
+    environment {
+        DISCORD_URL = credentials('discord_webhook')
+        APP_SERVER_1 = credentials('app_server1')
+        APP_SERVER_2 = credentials('app_server2')
+        GATEWAY_SERVER = credentials('gateway_server')
+        REGISTRY = 'registry.millinov.studentdumbways.my.id'
+        IMAGE_NAME = 'backend-wayshub'
+        SSH_PASS = credentials('ssh_pass')
+    }
+
+    stages{
+        
+        stage ('Checkout SCM'){
+         steps{
+                checkout scm
+            }
+        }
+
+        stage ('Build backend image'){
+            steps{
+                sh '''
+                    docker build \
+                        -t $REGISTRY/$IMAGE_NAME:$BUILD_NUMBER \
+                        -t $REGISTRY/$IMAGE_NAME:latest \
+                        .
+                '''
+            }
+        }
+        
+        stage ('Test backend Image') {
+            steps {
+                sh '''
+                    set -e
+
+                    docker run --rm \
+                        -v /var/run/docker.sock:/var/run/docker.sock \
+                        aquasec/trivy:latest \
+                        image \
+                        --severity HIGH,CRITICAL \
+                        $REGISTRY/$IMAGE_NAME:latest 
+                '''
+            }
+        }
+
+        stage('Push Docker Image') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'registry-auth',
+                        usernameVariable: 'REGISTRY_USER',
+                        passwordVariable: 'REGISTRY_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+
+                        echo "$REGISTRY_PASSWORD" | docker login $REGISTRY \
+                            -u "$REGISTRY_USER" \
+                            --password-stdin
+
+                        docker push $REGISTRY/$IMAGE_NAME:$BUILD_NUMBER
+
+                        docker push $REGISTRY/$IMAGE_NAME:latest
+
+                        docker logout $REGISTRY
+                    '''
+                }
+            }
+        }
+
+        stage ('Deploy backend on app server 1'){
+            steps{
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'registry-auth',
+                        usernameVariable: 'REGISTRY_USER',
+                        passwordVariable: 'REGISTRY_PASSWORD'
+                    )
+                ]) {
+                    sshagent(credentials: [key]) {
+                        sh '''sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no -o ProxyJump=$GATEWAY_SERVER  $APP_SERVER_1 << EOF
+
+                        echo "$REGISTRY_PASSWORD" | docker login $REGISTRY \
+                            -u "$REGISTRY_USER" \
+                            --password-stdin
+
+                        cd ~/docker
+                        docker compose pull backend
+                        docker compose up -d --force-recreate backend
+
+                        echo "Running database migrations..."
+
+                        docker compose run --rm --no-deps backend \
+                            npx sequelize-cli db:migrate
+
+                        exit
+                        EOF'''
+                    }
+                }
+            }
+        }
+
+        stage ('Deploy backend on app server 2'){
+            steps{
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'registry-auth',
+                        usernameVariable: 'REGISTRY_USER',
+                        passwordVariable: 'REGISTRY_PASSWORD'
+                    )
+                ]) {
+                    sshagent(credentials: [key]) {
+                        sh '''sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no -o ProxyJump=$GATEWAY_SERVER  $APP_SERVER_2 << EOF
+
+                        echo "$REGISTRY_PASSWORD" | docker login $REGISTRY \
+                            -u "$REGISTRY_USER" \
+                            --password-stdin
+
+                        cd ~/docker
+                        docker compose pull backend
+                        docker compose up -d --force-recreate backend
+                        exit
+                        EOF'''
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            discordSend(
+                webhookURL: "${env.DISCORD_URL}",
+                description: "Click the link to check the jenkins build 1",
+                footer: "Jika anda menerima pesan ini berarti build jenkins tidak ada error",
+                link: "https://jenkins.millinov.studentdumbways.my.id/job/backend%20App/",
+                result: currentBuild.currentResult,
+                title: "Jenkins build for backend-wayshub has run successfully!"
+            )
+        }
+        failure {
+            discordSend(
+                webhookURL: "${env.DISCORD_URL}",
+                description: "Jenkins build terjadi kegagalan, check build di halaman jenkins",
+                footer: "Click the link to check the jenkins build",
+                link: "https://jenkins.millinov.studentdumbways.my.id/job/backend%20App/",
+                result: currentBuild.currentResult,
+                title: "Jenkins build for backend-wayshub has failed :("
+            )
+        }
+    }
+}
