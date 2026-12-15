@@ -61,10 +61,22 @@ services:
       - /sys:/sys:ro
       - /var/lib/docker:/var/lib/docker:ro   
 
+  loki:
+    image: grafana/loki:3.7.0
+    container_name: loki
+    restart: unless-stopped
+    ports:
+      - "5000:3100"
+    volumes:
+      - ./loki-config.yaml:/etc/loki/config.yaml
+      - loki-data:/loki
+    command:
+      - -config.file=/etc/loki/config.yaml
 
 volumes:
 
   prometheus-data:
   grafana-data:
+  loki-data:
 
 
