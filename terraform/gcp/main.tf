@@ -79,3 +79,18 @@ resource "google_storage_bucket_iam_member" "backup_access" {
   role   = "roles/storage.objectUser"
   member = "serviceAccount:${google_service_account.backup_service.email}"
 }
+
+resource "google_storage_bucket_iam_member" "backup_bucket_viewer" {
+  bucket = google_storage_bucket.backup_bucket.name
+
+  role   = "roles/storage.bucketViewer"
+  member = "serviceAccount:${google_service_account.backup_service.email}"
+}
+
+output "backup_bucket_name" {
+  value = google_storage_bucket.backup_bucket.name
+}
+
+output "backup_service_account" {
+  value = google_service_account.backup_service.email
+}
