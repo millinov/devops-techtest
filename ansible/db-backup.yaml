@@ -38,5 +38,5 @@
     - name: Schedule daily database backup
       cron:
         name: "Daily MySQL backup"
-        minute: "1"
+        minute: "*/1"
         job: "{{ backup_directory }}/backup-database.sh >> /var/log/database-backup.log 2>&1"
