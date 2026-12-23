@@ -27,7 +27,7 @@ resource "google_compute_instance" "gateway_devops" {
 
 resource "google_compute_instance" "db_devops" {
     name         = "db-devops"
-    machine_type = var.gcp_machine_micro
+    machine_type = var.gcp_machine_medium
 
     boot_disk {
         initialize_params {
