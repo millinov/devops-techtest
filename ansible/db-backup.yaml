@@ -23,6 +23,18 @@
         group: root
         mode: '0750'
 
+    - name: Install cron
+      apt:
+        name: cron
+        state: present
+        update_cache: true
+
+    - name: Enable and start cron
+      systemd:
+        name: cron
+        state: started
+        enabled: true
+
     - name: Schedule daily database backup
       cron:
         name: "Daily MySQL backup"
